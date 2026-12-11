@@ -41,3 +41,8 @@ secret/secret33.in -> secret/secret33.ans | Timing trap #3: spatial shortest pat
 secret/secret34.in -> secret/secret34.ans | Timing trap #4: spatial shortest path 10 steps, actual safe minimum 11. | Answer: 11
 secret/secret35.in -> secret/secret35.ans | Timing trap #5: spatial shortest path 10 steps, actual safe minimum 12. | Answer: 12
 secret/secret36.in -> secret/secret36.ans | Timing trap #6: spatial shortest path 10 steps, actual safe minimum 12. | Answer: 12
+secret/secret37.in -> secret/secret37.ans | TLE stress #1: max dimensions (100x100, T=100, G=100), reachable with ~10^6 states. | Answer: 198
+secret/secret38.in -> secret/secret38.ans | TLE stress #2: max dimensions (100x100, T=100, G=100), CAUGHT after full state-space BFS. | Answer: CAUGHT
+secret/secret39.in -> secret/secret39.ans | TLE stress #3: long serpentine maze with T=100, G=100; defeats non-modular BFS. | Answer: 4898
+secret/secret40.in -> secret/secret40.ans | TLE stress #4: max dimensions (100x100, T=100, G=100) with active patrolling guards. | Answer: CAUGHT
+secret/secret41.in -> secret/secret41.ans | TLE stress #5: max dimensions (100x100, T=99, G=50), B spatially reachable but always watched. | Answer: CAUGHT
