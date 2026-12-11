@@ -185,6 +185,76 @@ def create_suite(seed):
                 f'Timing trap #{traps}: spatial shortest path {dist} steps, actual safe minimum {ans}.')
             if traps==6:break
     assert traps==6, 'Could not generate required timing traps'
+    # TLE stress test 1: Max-size reachable grid (100x100, T=100, G=100) with
+    # guards walled off in row 100 so BFS explores ~10^6 (cell, phase) states.
+    tle_rows=[['.' for _ in range(100)] for _ in range(100)]
+    for c in range(99):
+        tle_rows[98][c]='#'
+    tle_rows[99][98]='#'
+    tle_rows[0][0]='S'
+    tle_rows[99][99]='B'
+    tle_grid=[''.join(row) for row in tle_rows]
+    tle_guards=[(100,(i%98)+1,random_patrol(100,(i%98)+1,tle_grid,100,rng)) for i in range(100)]
+    add('secret','secret37',make(100,100,100,tle_grid,tle_guards),
+        'TLE stress #1: max dimensions (100x100, T=100, G=100), reachable with ~10^6 states.')
+
+    # TLE stress test 2: Max-size CAUGHT (100x100, T=100, G=100) where S is safe
+    # and B is unreachable, forcing full exploration of ~980,000 states.
+    tle2_rows=[['.' for _ in range(100)] for _ in range(100)]
+    for c in range(100):
+        tle2_rows[98][c]='#'
+    tle2_rows[0][0]='S'
+    tle2_rows[99][99]='B'
+    tle2_grid=[''.join(row) for row in tle2_rows]
+    tle2_guards=[(100,(i%99)+1,random_patrol(100,(i%99)+1,tle2_grid,100,rng)) for i in range(100)]
+    add('secret','secret38',make(100,100,100,tle2_grid,tle2_guards),
+        'TLE stress #2: max dimensions (100x100, T=100, G=100), CAUGHT after full state-space BFS.')
+
+    # TLE stress test 3: Long serpentine maze (99x99, T=100, G=100) with guards
+    # walled off in the bottom row; causes quadratic blowup without (t mod T).
+    maze_rows=[['#']*99 for _ in range(99)]
+    for r in range(0,97,2):
+        for c in range(99):maze_rows[r][c]='.'
+        if r+1<97:maze_rows[r+1][98 if (r//2)%2==0 else 0]='.'
+    for c in range(99):maze_rows[98][c]='.'
+    maze_rows[0][0]='S'
+    maze_rows[96][98]='B'
+    maze_grid=[''.join(row) for row in maze_rows]
+    maze_guards=[(99,(i%99)+1,random_patrol(99,(i%99)+1,maze_grid,100,rng)) for i in range(100)]
+    add('secret','secret39',make(99,99,100,maze_grid,maze_guards),
+        'TLE stress #3: long serpentine maze with T=100, G=100; defeats non-modular BFS.')
+
+    # TLE stress test 4: Max-size grid (100x100, T=100, G=100) with active guards
+    # patrolling middle corridors behind staggered walls; reachable with waiting.
+    sweep_rows=[['.' for _ in range(100)] for _ in range(100)]
+    for r in range(20,80):
+        sweep_rows[r][0]='#'
+        sweep_rows[r][99]='#'
+    for c in range(1,99,2):
+        sweep_rows[19][c]='#'
+        sweep_rows[80][c]='#'
+    sweep_rows[0][0]='S'
+    sweep_rows[99][99]='B'
+    sweep_grid=[''.join(row) for row in sweep_rows]
+    sweep_guards=[]
+    for i in range(100):
+        r=21+(i%58)
+        c=2+(i%96)
+        sweep_guards.append((r,c,random_patrol(r,c,sweep_grid,100,rng)))
+    add('secret','secret40',make(100,100,100,sweep_grid,sweep_guards),
+        'TLE stress #4: max dimensions (100x100, T=100, G=100) with active patrolling guards.')
+
+    # TLE stress test 5: Max-size timing-locked CAUGHT (100x100, T=99, G=50) where
+    # B is spatially reachable through (99, 100) but permanently watched by guards.
+    lock_rows=[['.' for _ in range(100)] for _ in range(100)]
+    for c in range(99):
+        lock_rows[98][c]='#'
+    lock_rows[0][0]='S'
+    lock_rows[99][99]='B'
+    lock_grid=[''.join(row) for row in lock_rows]
+    lock_guards=[(100,(i%99)+1,'S'*99) for i in range(50)]
+    add('secret','secret41',make(100,100,99,lock_grid,lock_guards),
+        'TLE stress #5: max dimensions (100x100, T=99, G=50), B spatially reachable but always watched.')
     return suite
 
 def main():
